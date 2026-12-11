@@ -64,7 +64,6 @@ jobs:
 # Install GuardDog via pip
       - name: Install GuardDog & jq
         run: |
-	  python --version
           python -m pip install guarddog
           sudo apt-get install -y jq
 
