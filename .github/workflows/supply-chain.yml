@@ -21,11 +21,17 @@ jobs:
         with:
           node-version: '22'
 
+      # Setup Python environment cleanly for GuardDog
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
       # 1. Install dependencies so node_modules exists
       - name: Install Dependencies
         run: npm install --legacy-peer-deps --ignore-scripts
 
-      # 2. Install Syft and Grype CLIs directly (bypasses GitHub Action wrapper bugs)
+      # 2. Install Syft and Grype CLIs directly
       - name: Install Syft and Grype CLIs
         run: |
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
@@ -55,10 +61,11 @@ jobs:
           sarif_file: results.sarif
           category: "grype-sbom"
 
-          # Install GuardDog via pip
+# Install GuardDog via pip
       - name: Install GuardDog & jq
         run: |
-          pip3 install guarddog
+	  python --version
+          python -m pip install guarddog
           sudo apt-get install -y jq
 
      # Parse package.json and run GuardDog scan on each package name
@@ -85,4 +92,3 @@ jobs:
               --exclude-rules unclaimed_maintainer_email_domain || true
           done
         continue-on-error: true
-
